@@ -8,7 +8,7 @@ target/
 # Logs
 *.log
 
-# Env files
+# Environment files
 .env
 
 # OS files
@@ -18,7 +18,7 @@ Thumbs.db
 # VS Code
 .vscode/
 
-# IntelliJ
+# IntelliJ IDEA
 .idea/
 *.iws
 *.iml
