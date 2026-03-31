@@ -1,0 +1,65 @@
+Timestamp,BinID,Location,FillBefore,FillAfter,Battery%,DistanceKm,FuelUsedL,TotalFuelL,TruckID
+2026-03-06 12:04:38,6,Omega Hospital Road,79,0,21,3.70,0.48,0.48,Truck1
+2026-03-06 12:04:41,4,Road No 12,87,0,52,0.47,0.06,0.54,Truck1
+2026-03-06 12:04:44,6,Omega Hospital Road,79,0,21,0.47,0.06,0.60,Truck1
+2026-03-06 12:04:44,6,Omega Hospital Road,79,0,21,0.00,0.00,0.60,Truck1
+2026-03-06 12:04:44,7,Peddamma Temple Area,82,0,50,1.54,0.20,0.80,Truck1
+2026-03-06 12:04:45,6,Omega Hospital Road,79,0,21,1.54,0.20,1.00,Truck1
+2026-03-06 12:04:45,6,Omega Hospital Road,79,0,21,0.00,0.00,1.00,Truck1
+2026-03-06 12:04:45,6,Omega Hospital Road,79,0,21,0.00,0.00,1.00,Truck1
+2026-03-06 12:04:47,4,Road No 12,87,0,52,0.47,0.06,1.06,Truck1
+2026-03-06 12:04:47,4,Road No 12,87,0,52,0.00,0.00,1.06,Truck1
+2026-03-06 12:04:47,8,Banjara Hills Park,68,0,30,0.49,0.06,1.13,Truck1
+2026-03-06 12:04:48,4,Road No 12,87,0,52,0.49,0.06,1.19,Truck1
+2026-03-06 12:04:48,4,Road No 12,87,0,52,0.00,0.00,1.19,Truck1
+2026-03-06 12:04:48,4,Road No 12,87,0,52,0.00,0.00,1.19,Truck1
+2026-03-06 12:04:50,7,Peddamma Temple Area,82,0,50,1.08,0.14,1.33,Truck1
+2026-03-06 12:04:50,7,Peddamma Temple Area,82,0,50,0.00,0.00,1.33,Truck1
+2026-03-06 12:04:50,3,Panjagutta Main road,30,0,73,1.60,0.21,1.54,Truck1
+2026-03-06 12:04:51,7,Peddamma Temple Area,82,0,50,1.60,0.21,1.75,Truck1
+2026-03-06 12:04:51,7,Peddamma Temple Area,82,0,50,0.00,0.00,1.75,Truck1
+2026-03-06 12:04:51,7,Peddamma Temple Area,82,0,50,0.00,0.00,1.75,Truck1
+2026-03-06 12:04:53,8,Banjara Hills Park,68,0,30,0.62,0.08,1.83,Truck1
+2026-03-06 12:04:53,8,Banjara Hills Park,68,0,30,0.00,0.00,1.83,Truck1
+2026-03-06 12:04:53,2,Muffakham Jah College of Engineering and Technology,14,0,44,1.47,0.19,2.02,Truck1
+2026-03-06 12:04:54,8,Banjara Hills Park,68,0,30,1.47,0.19,2.21,Truck1
+2026-03-06 12:04:54,8,Banjara Hills Park,68,0,30,0.00,0.00,2.21,Truck1
+2026-03-06 12:04:54,8,Banjara Hills Park,68,0,30,0.00,0.00,2.21,Truck1
+2026-03-06 12:04:56,3,Panjagutta Main road,30,0,73,1.74,0.23,2.44,Truck1
+2026-03-06 12:04:56,3,Panjagutta Main road,30,0,73,0.00,0.00,2.44,Truck1
+2026-03-06 12:04:57,5,GVK One Mall,9,0,46,1.37,0.18,2.61,Truck1
+2026-03-06 12:04:57,3,Panjagutta Main road,30,0,73,1.37,0.18,2.79,Truck1
+2026-03-06 12:04:57,3,Panjagutta Main road,30,0,73,0.00,0.00,2.79,Truck1
+2026-03-06 12:04:57,3,Panjagutta Main road,30,0,73,0.00,0.00,2.79,Truck1
+2026-03-06 12:04:59,2,Muffakham Jah College of Engineering and Technology,14,0,44,1.07,0.14,2.93,Truck1
+2026-03-06 12:04:59,2,Muffakham Jah College of Engineering and Technology,14,0,44,0.00,0.00,2.93,Truck1
+2026-03-06 12:05:00,1,Irrum Manzil, Hyderabad, Telangana, India,5,0,40,1.60,0.21,3.14,Truck1
+2026-03-06 12:05:00,2,Muffakham Jah College of Engineering and Technology,14,0,44,5.81,0.76,0.76,Truck1
+2026-03-06 12:05:00,2,Muffakham Jah College of Engineering and Technology,14,0,44,0.00,0.00,0.76,Truck1
+2026-03-06 12:05:00,2,Muffakham Jah College of Engineering and Technology,14,0,44,0.00,0.00,0.76,Truck1
+2026-03-06 12:05:02,5,GVK One Mall,9,0,46,1.49,0.19,0.95,Truck1
+2026-03-06 12:05:02,5,GVK One Mall,9,0,46,0.00,0.00,0.95,Truck1
+2026-03-06 12:05:03,6,Omega Hospital Road,0,0,100,0.67,0.09,1.04,Truck1
+2026-03-06 12:05:03,5,GVK One Mall,9,0,46,0.67,0.09,1.12,Truck1
+2026-03-06 12:05:03,5,GVK One Mall,9,0,46,0.00,0.00,1.12,Truck1
+2026-03-06 12:05:03,5,GVK One Mall,9,0,46,0.00,0.00,1.12,Truck1
+2026-03-06 12:05:05,1,Irrum Manzil, Hyderabad, Telangana, India,5,0,40,0.86,0.11,1.23,Truck1
+2026-03-06 12:05:05,1,Irrum Manzil, Hyderabad, Telangana, India,5,0,40,4.40,0.57,0.57,Truck1
+2026-03-06 12:05:06,4,Road No 12,0,0,100,4.14,0.54,0.54,Truck1
+2026-03-06 12:05:06,1,Irrum Manzil, Hyderabad, Telangana, India,5,0,40,1.22,0.16,0.70,Truck1
+2026-03-06 12:05:06,1,Irrum Manzil, Hyderabad, Telangana, India,5,0,40,4.40,0.57,0.57,Truck1
+2026-03-06 12:05:06,1,Irrum Manzil, Hyderabad, Telangana, India,5,0,40,4.40,0.57,0.57,Truck1
+2026-03-06 12:05:08,6,Omega Hospital Road,0,0,100,3.70,0.48,0.48,Truck1
+2026-03-06 12:05:09,5,GVK One Mall,0,0,100,0.67,0.09,0.57,Truck1
+2026-03-06 12:05:11,4,Road No 12,0,0,100,0.40,0.05,0.62,Truck1
+2026-03-06 12:05:12,8,Banjara Hills Park,0,0,100,0.49,0.06,0.68,Truck1
+2026-03-06 12:05:14,5,GVK One Mall,0,0,100,0.58,0.08,0.76,Truck1
+2026-03-06 12:05:15,7,Peddamma Temple Area,0,0,100,0.98,0.13,0.89,Truck1
+2026-03-06 12:05:17,8,Banjara Hills Park,0,0,100,0.62,0.08,0.97,Truck1
+2026-03-06 12:05:18,2,Muffakham Jah College of Engineering and Technology,0,0,100,1.47,0.19,1.16,Truck1
+2026-03-06 12:05:20,7,Peddamma Temple Area,0,0,100,0.97,0.13,1.28,Truck1
+2026-03-06 12:05:21,3,Panjagutta Main road,0,0,100,1.60,0.21,1.49,Truck1
+2026-03-06 12:05:23,2,Muffakham Jah College of Engineering and Technology,0,0,100,1.07,0.14,1.63,Truck1
+2026-03-06 12:05:24,1,Irrum Manzil, Hyderabad, Telangana, India,0,0,100,1.60,0.21,1.84,Truck1
+2026-03-06 12:05:26,3,Panjagutta Main road,0,0,100,5.26,0.68,0.68,Truck1
+2026-03-06 12:05:29,1,Irrum Manzil, Hyderabad, Telangana, India,0,0,100,0.86,0.11,0.80,Truck1

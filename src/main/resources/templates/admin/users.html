@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: layout(~{::content})">
+
+<th:block th:fragment="content">
+
+<style>
+body {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    color: #f3f4f6;
+}
+
+/* Main Card */
+.card-purple {
+    background: rgba(46, 16, 101, 0.92);
+    border-radius: 20px;
+    padding: 35px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 35px rgba(168,85,247,0.4);
+}
+
+/* Stat Cards */
+.stat-box {
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    transition: 0.3s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 15px rgba(168,85,247,0.5);
+}
+
+/* Table */
+.table {
+    color: white;
+}
+
+.table thead {
+    background: rgba(168,85,247,0.2);
+}
+
+.table tbody tr {
+    transition: 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background: rgba(168,85,247,0.15);
+    transform: scale(1.01);
+}
+
+/* Badges */
+.badge-active {
+    background: #22c55e;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.badge-disabled {
+    background: #ef4444;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+.badge-role {
+    background: #6366f1;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-right: 4px;
+}
+
+/* Buttons */
+.btn-action {
+    border-radius: 8px;
+    font-size: 13px;
+    transition: 0.3s ease;
+}
+
+.btn-warning {
+    background: #f59e0b;
+    border: none;
+}
+
+.btn-warning:hover {
+    background: #d97706;
+}
+
+.btn-info {
+    background: linear-gradient(45deg, #8b5cf6, #6366f1);
+    border: none;
+}
+
+.btn-info:hover {
+    transform: scale(1.05);
+}
+
+.success-toast {
+    background: rgba(34,197,94,0.2);
+    border: 1px solid #22c55e;
+    border-radius: 10px;
+    padding: 10px;
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<div class="card-purple">
+
+    <!-- 🔥 Stats Section -->
+    <div class="row mb-4 text-center">
+        <div class="col-md-4 mb-3">
+            <div class="stat-box">
+                <h6>Total Users</h6>
+                <h2 class="text-info" th:text="${totalUsers}"></h2>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="stat-box">
+                <h6>Active Users</h6>
+                <h2 class="text-success" th:text="${activeUsers}"></h2>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="stat-box">
+                <h6>Disabled Users</h6>
+                <h2 class="text-danger" th:text="${disabledUsers}"></h2>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="mb-4 text-center text-info">User Management</h2>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a class="btn btn-info"
+           th:href="@{/admin/users/new}">
+            + Create New User
+        </a>
+    </div>
+
+    <!-- 🔥 Users Table -->
+    <table class="table table-bordered table-hover align-middle text-center">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Roles</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.id}"></td>
+
+            <td th:text="${user.username}"></td>
+
+            <td>
+                <span th:each="role : ${user.roles}"
+                      class="badge-role"
+                      th:text="${role.name}">
+                </span>
+            </td>
+
+            <td>
+                <span th:if="${user.enabled}" class="badge-active">
+                    Active
+                </span>
+
+                <span th:unless="${user.enabled}" class="badge-disabled">
+                    Disabled
+                </span>
+            </td>
+
+            <td>
+                <form th:action="@{/admin/users/{id}/toggle(id=${user.id})}"
+                      method="post"
+                      class="d-inline">
+                    <button class="btn btn-sm btn-warning btn-action"
+                            th:text="${user.enabled} ? 'Disable' : 'Enable'">
+                    </button>
+                </form>
+
+                <a class="btn btn-sm btn-info ms-2 btn-action"
+                   th:href="@{/admin/users/edit/{id}(id=${user.id})}">
+                    Edit
+                </a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- 🔥 Success Toast -->
+    <div th:if="${param.success}" class="success-toast mt-3 text-success text-center">
+        ✔ User created successfully!
+    </div>
+
+    <div th:if="${param.updated}" class="success-toast mt-3 text-success text-center">
+        ✔ User updated successfully!
+    </div>
+
+</div>
+
+</th:block>
+</html>

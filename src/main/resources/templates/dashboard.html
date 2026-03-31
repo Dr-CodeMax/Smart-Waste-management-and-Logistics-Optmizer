@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: layout(~{::content})">
+
+<th:block th:fragment="content">
+
+<style>
+.h3,h4{
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    letter-spacing: 1px;
+    text-decoration: wavy;
+    color: darkgreen;
+}
+/* ========== BACKGROUND ========== */
+body {
+    background: linear-gradient(135deg,#1e1b4b,#312e81);
+    color: #f8fafc;
+    overflow-x: hidden;
+}
+
+img{
+    background-color:linear-gradient(135deg,#1e1b4b,#312e81) ;
+}
+
+/* ========== ALERT BAR ========== */
+#alertBar {
+    position: fixed;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    background: linear-gradient(90deg,#7c3aed,#a855f7);
+    color: white;
+    padding: 15px;
+    border-radius: 0 0 20px 20px;
+    text-align: center;
+    font-weight: 600;
+    box-shadow: 0 10px 40px rgba(168,85,247,0.6);
+    transition: top 0.6s ease-in-out;
+    z-index: 9999;
+}
+#alertBar.show { top: 0; }
+
+/* ========== PANELS ========== */
+.panel {
+    background: rgba(46,16,101,0.85);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 20px;
+    height: 100%;
+    overflow-y: auto;
+    box-shadow: 0 0 30px rgba(168,85,247,0.3);
+}
+
+/* ========== TABLE STYLE ========== */
+.elegant-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.elegant-table th {
+    background: #4c1d95;
+    padding: 12px;
+    font-size: 14px;
+}
+.elegant-table td {
+    padding: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 13px;
+}
+.elegant-table tr:hover {
+    background: rgba(168,85,247,0.2);
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+/* Status colors */
+.status-green { color: #22c55e; font-weight: 600; }
+.status-orange { color: #facc15; font-weight: 600; }
+.status-red { color: #ef4444; font-weight: 600; }
+
+/* ========== MAP ========== */
+#map {
+    height: 100%;
+    width: 100%;
+    border-radius: 15px;
+}
+
+.control-room { height: 90vh; }
+
+.panel-title {
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #c084fc;
+}
+
+/* ========== ANIMATIONS ========== */
+
+/* Blinking critical bin */
+@keyframes blink {
+    0% { opacity:1; }
+    50% { opacity:0.3; }
+    100% { opacity:1; }
+}
+.blink {
+    animation: blink 1s infinite;
+}
+
+/* Battery pulse */
+@keyframes redPulse {
+    0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.8); }
+    70% { box-shadow: 0 0 0 25px rgba(239,68,68,0); }
+    100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+}
+.pulse {
+    animation: redPulse 1.8s infinite;
+}
+
+/* Highlighted row */
+.highlighted-row {
+    background-color: rgba(168,85,247,0.3);
+    transition: background 0.3s;
+}
+
+#alertsPanel{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.alert-card{
+    background:rgba(168,85,247,0.15);
+    border-left:5px solid #a855f7;
+    padding:10px 15px;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:14px;
+}
+
+.alert-actions button{
+    margin-left:8px;
+    border:none;
+    padding:5px 10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.truck-icon {
+    transition: transform 0.2s linear;
+}
+
+/* --------------------------- */
+/* ADD BIN MODAL STYLING       */
+/* --------------------------- */
+#addBinModal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* semi-transparent overlay */
+    display: none;                  /* hidden by default */
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;                  /* above everything */
+    transition: opacity 0.3s ease-in-out;
+    font-family: Arial, sans-serif;
+}
+
+#addBinModal.show {
+    display: flex;
+    opacity: 1;
+}
+
+#addBinModal .modal-content {
+    background: #ffffff;
+    padding: 25px 20px;
+    border-radius: 12px;
+    width: 350px;
+    max-width: 90%;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    text-align: center;
+    position: relative;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+#addBinModal input,
+#addBinModal select {
+    width: 100%;
+    padding: 10px 12px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #d1d5db; /* light gray */
+    font-size: 0.95rem;
+}
+
+#addBinModal button {
+    margin: 8px 5px 0 5px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background 0.2s ease;
+}
+
+#addBinModal button:first-of-type {
+    background: #7c3aed; /* primary color */
+    color: white;
+}
+
+#addBinModal button:first-of-type:hover {
+    background: #6b21a8;
+}
+
+#addBinModal button:last-of-type {
+    background: #e5e7eb; /* gray */
+    color: #374151;
+}
+
+#addBinModal button:last-of-type:hover {
+    background: #d1d5db;
+}
+
+.collect-btn{ background:#22c55e; color:white; }
+.replace-btn{ background:#f59e0b; color:white; }
+.view-btn{ background:#3b82f6; color:white; }
+.close-btn{ background:#ef4444; color:white; }
+
+/* ---------------------------
+   Fuel Dashboard Styling (Responsive)
+--------------------------- */
+#fuelDashboard {
+    background: #1e1e2f;         /* dark panel to match dashboard */
+    color: #f8fafc;               /* light text */
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-top: 20px;
+    transition: all 0.3s ease-in-out;
+}
+
+#fuelDashboard strong {
+    color: #a855f7; /* highlight numbers in purple */
+}
+
+#fuelDashboard span {
+    display: inline-block;
+    margin-right: 12px;
+}
+
+/* Flash animation when updating */
+#fuelDashboard.update-flash {
+    animation: flashUpdate 0.6s ease-in-out;
+}
+
+@keyframes flashUpdate {
+    0%   { background-color: #1e1e2f; }
+    50%  { background-color: #272740; }
+    100% { background-color: #1e1e2f; }
+}
+
+/* ---------------------------
+   Responsive adjustments
+--------------------------- */
+@media (max-width: 1200px) {
+    #fuelDashboard {
+        font-size: 14px;
+        padding: 12px 18px;
+    }
+}
+
+@media (max-width: 992px) {
+    #fuelDashboard {
+        font-size: 13px;
+        padding: 10px 15px;
+        line-height: 1.4;
+    }
+}
+
+@media (max-width: 768px) {
+    #fuelDashboard {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+}
+
+@media (max-width: 576px) {
+    #fuelDashboard {
+        font-size: 11px;
+        padding: 6px 10px;
+        text-align: center;
+        line-height: 1.3;
+    }
+    #fuelDashboard br { display: none; } /* inline for mobile */
+    #fuelDashboard strong { display: inline-block; margin: 0 5px; }
+}
+
+
+
+</style>
+
+<div id="alertBar"></div>
+
+<!-- Logo and Title -->
+<div class="text-center">
+    <img src="/images/logo.png" alt="WasteXpert Logo" style="display:block; margin:0 auto 15px auto; width:120px; height:auto;background: linear-gradient(135deg,#1e1b4b,#312e81);"/>
+    <h3 class="mb-4 text-center">WasteXpert - Managing your waste with Xpertise</h3>
+</div>
+
+<div class="container-fluid control-room">
+    <div class="row h-100 g-4">
+
+        <!-- LEFT PANEL: Smart Bins -->
+        <div class="col-md-4 d-flex">
+            <div class="panel w-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="panel-title mb-0">Smart Bins</div>
+                    <button class="btn btn-sm" style="background:#a855f7;color:white;" onclick="openAddBinModal()">+ Add New Bin</button>
+                </div>
+
+                <table class="elegant-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Location</th><th>Category</th><th>Status</th><th>Fill%</th><th>Battery%</th><th>Collector</th><th>Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="binsTableBody"></tbody>
+                </table>
+
+                <hr class="my-4">
+                <div class="panel-title mb-0">Low Battery Bins</div>
+                <table class="elegant-table">
+                    <thead>
+                        <tr><th>ID</th><th>Location</th><th>Battery%</th></tr>
+                    </thead>
+                    <tbody id="lowBatteryTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CENTER PANEL: Map -->
+        <div class="col-md-4 d-flex">
+            <div class="panel w-100">
+                <div class="panel-title">Live Map</div>
+                <div id="map"></div>
+            </div>
+        </div>
+
+<!-- RIGHT PANEL: Analytics -->
+<div class="col-md-4 d-flex">
+    <div class="panel w-100">
+        <div class="panel-title">Status Distribution</div>
+        <div style="height:250px;"><canvas id="binChart"></canvas></div>
+
+        <hr class="my-4">
+        <div class="panel-title">Fill Level Trend</div>
+        <div style="height:250px;"><canvas id="trendChart"></canvas></div>
+
+        <!-- FUEL ESTIMATION DASHBOARD -->
+        <hr class="my-4">
+        <div class="panel-title">Estimated Fuel Consumption</div>
+        <div id="fuelDashboard" style="
+            padding:10px; 
+            font-size:16px; 
+            color:#f8fafc; 
+            background:#1e1e2f; 
+            border-radius:8px;
+            margin-bottom:10px;
+        ">
+            Total Distance: <span id="totalDistance">0</span> km<br/>
+            Estimated Fuel Used: <span id="fuelUsed">0</span> L<br/>
+            Estimated Fuel Cost: ₹<span id="fuelCost">0</span><br/>
+            Bins on Route: <span id="binsCollected">0</span>
+        </div>
+
+    
+<!-- ✅ Operational Log Controls -->
+<div></button>
+    <button id="downloadCsvBtn" class="btn btn-sm me-2" style="background:#4ade80;color:#000;">Download CSV</button>
+<button id="downloadPdfBtn" class="btn btn-sm" style="background:#facc15;color:#000;">Download PDF</button>
+</div>
+    </div>
+</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ADD BIN MODAL (outside all panels) -->
+<div id="addBinModal">
+    <div class="modal-content">
+        <h5>Add New Bin</h5>
+        <input type="text" id="binId" placeholder="Bin ID" />
+        <input type="text" id="binLocation" placeholder="Location" />
+        <select id="binWasteType">
+            <option value="Organic">Organic</option>
+            <option value="Plastic">Recyclable</option>
+            <option value="General">General</option>
+        </select>
+        <button onclick="submitNewBin()">Submit</button>
+        <button onclick="closeAddBinModal()">Cancel</button>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"/>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+<script>
+// ---------------------------
+// DEPOT
+// ---------------------------
+const DEPOT = { lat: 17.3850, lon: 78.4744 };
+const depotIcon = L.icon({ iconUrl: '/images/depot.jpg', iconSize: [40,40], iconAnchor: [20,40] });
+const BASE_FUEL_RATE_L_PER_KM = 1.5; // average urban packer truck
+const COLLECTION_MULTIPLIER = 0.5;   // stop-and-go collection factor
+const LOAD_INCREASE_PERCENT = 0.1;   // 10% extra as truck fills up
+const FUEL_PRICE_PER_L = 108;        // Example fuel price ₹/L
+
+// ---------------------------
+// BIN ICON
+// ---------------------------
+function getBinIcon(color, isCritical, lowBattery) {
+    let classes = "";
+    if (isCritical) classes += " blink";
+    if (lowBattery) classes += " pulse";
+    if (lowBattery) color = "#ef4444";
+    return L.divIcon({
+        className: '',
+        html: `<div class="${classes}" style="
+            width:18px; height:18px; background:${color};
+            border:3px solid white; border-radius:50%;
+            transition: all 0.3s ease-in-out;"></div>`,
+        iconSize: [18,18], iconAnchor: [9,9]
+    });
+}
+
+// ---------------------------
+// TRUCK ICON
+// ---------------------------
+const truckIcon = L.icon({ iconUrl: '/images/truck.png', iconSize: [40,40], iconAnchor: [20,20] });
+
+// ---------------------------
+// GLOBAL VARIABLES
+// ---------------------------
+let map, markersLayer, markerMap = {};
+let truckMarker, routingControl, routeCoordinates = [], routeLine, dashOffset = 0;
+
+// ---------------------------
+// INITIALIZE MAP
+// ---------------------------
+function initMap() {
+    map = L.map('map', { zoomControl:true, attributionControl:false }).setView([DEPOT.lat, DEPOT.lon],13);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', { subdomains:'abcd', maxZoom:19 }).addTo(map);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', { subdomains:'abcd', maxZoom:19 }).addTo(map);
+
+    markersLayer = L.layerGroup().addTo(map);
+
+    L.marker([DEPOT.lat, DEPOT.lon], { icon: depotIcon }).addTo(map).bindPopup("🚛 WasteXpert Depot");
+
+    truckMarker = L.marker([DEPOT.lat, DEPOT.lon], { icon: truckIcon }).addTo(map).bindPopup("Collection Truck");
+
+    loadBins();
+    setInterval(loadBins, 30000);
+    loadAnalytics();
+    setInterval(loadAnalytics, 30000);
+
+    animateRouteGlow();
+}
+
+// ---------------------------
+// Helper: Format timestamp
+// ---------------------------
+function formatDateTime(datetimeStr) {
+    if (!datetimeStr) return "-";
+    const d = new Date(datetimeStr);
+    const options = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+    return d.toLocaleString('en-GB', options);
+}
+
+// ---------------------------
+// LOAD BINS
+// ---------------------------
+function loadBins() {
+    fetch('/api/bins')
+        .then(res => res.json())
+        .then(data => {
+            markersLayer.clearLayers();
+            markerMap = {};
+
+            const tableBody = document.getElementById("binsTableBody");
+            const lowBatteryBody = document.getElementById("lowBatteryTableBody");
+            tableBody.innerHTML = "";
+            lowBatteryBody.innerHTML = "";
+
+            let bounds = [];
+            let criticalMessages = [];
+
+            data.forEach(bin => {
+                // Marker color and status
+                let color = "#22c55e", statusClass = "status-green";
+                if (bin.fillLevel >= 88) { color = "#ef4444"; statusClass = "status-red"; }
+                else if (bin.fillLevel >= 50) { color = "#facc15"; statusClass = "status-orange"; }
+
+                const isCritical = bin.fillLevel >= 88;
+                const lowBattery = bin.batteryPercentage <= 25;
+                if (lowBattery) color = "#ef4444";
+
+                // Map markers
+                if (bin.latitude && bin.longitude) {
+                    const marker = L.marker([bin.latitude, bin.longitude], { icon: getBinIcon(color, isCritical, lowBattery) })
+                        .addTo(markersLayer)
+                        .bindTooltip(`${bin.location}`, { permanent: false, direction: 'top' })
+                        .on('click', () => { zoomToBin(bin.id); highlightRow(bin.id); });
+                    markerMap[bin.id] = marker;
+                    bounds.push([bin.latitude, bin.longitude]);
+                }
+
+                // Table row
+                const row = document.createElement("tr");
+                row.id = `bin-row-${bin.id}`;
+                row.innerHTML = `
+                    <td>${bin.id}</td>
+                    <td>${bin.location}</td>
+                    <td>${bin.category}</td>
+                    <td class="${statusClass}">${bin.status}</td>
+                    <td class="${statusClass}">${bin.fillLevel}%</td>
+                    <td class="${lowBattery ? 'status-red' : 'status-green'}">${bin.batteryPercentage}%</td>
+                    <td>${bin.collectorName ?? '-'}</td>
+                    <td>${formatDateTime(bin.lastUpdated)}</td>
+                `;
+                row.style.cursor = "pointer";
+                row.addEventListener("click", () => {
+                    zoomToBin(bin.id);
+                    highlightRow(bin.id);
+                });
+                tableBody.appendChild(row);
+
+                // Low battery table
+                if (lowBattery) {
+                    const lbRow = document.createElement("tr");
+                    lbRow.innerHTML = `<td>${bin.id}</td><td>${bin.location}</td><td>${bin.batteryPercentage}%</td>`;
+                    lbRow.style.cursor = "pointer";
+                    lbRow.addEventListener("click", () => {
+                        zoomToBin(bin.id);
+                        highlightRow(bin.id);
+                    });
+                    lowBatteryBody.appendChild(lbRow);
+                }
+
+                // Alerts
+                if (isCritical) criticalMessages.push({ text: `🚨 Bin at ${bin.location} is ${bin.fillLevel}% FULL`, type: "FULL", id: bin.id });
+                if (lowBattery) criticalMessages.push({ text: `🔋 Low Battery at ${bin.location}`, type: "BATTERY", id: bin.id });
+            });
+
+            if (bounds.length > 0) map.fitBounds(bounds, { padding: [40, 40] });
+
+            createRoute(data); // prepare route but don't move truck automatically
+            handleAlerts(criticalMessages);
+        })
+        .catch(err => console.error("Failed to load bins:", err));
+}
+
+// ---------------------------
+// CREATE ROUTE
+// ---------------------------
+function createRoute(bins){
+    const criticalBins = bins.filter(b => b.fillLevel>=88).sort((a,b)=>b.fillLevel-b.fillLevel).slice(0,5);
+    if(criticalBins.length===0){
+    if(routingControl){ 
+        map.removeControl(routingControl); 
+        routingControl = null; 
+        routeCoordinates = []; 
+        updateFuelDashboard(); 
+    }
+    return;
+}
+
+    const waypoints = [L.latLng(DEPOT.lat, DEPOT.lon)];
+    criticalBins.forEach(b=>{ if(b.latitude&&b.longitude) waypoints.push(L.latLng(b.latitude,b.longitude)); });
+    waypoints.push(L.latLng(DEPOT.lat, DEPOT.lon));
+
+    if(routingControl) map.removeControl(routingControl);
+    routingControl = L.Routing.control({
+        waypoints: waypoints,
+        show:false, collapsible:true,
+        lineOptions:{ styles:[{color:'#4c1d95',weight:10,opacity:0.6},{color:'#a855f7',weight:6,dashArray:'10,15',opacity:1}] },
+        createMarker:()=>null,
+        addWaypoints:false,
+        draggableWaypoints:false
+    }).addTo(map);
+
+    routingControl.on('routesfound', async function(e){
+        routeCoordinates = e.routes[0].coordinates.map(c=>({lat:c.lat,lng:c.lng}));
+        await updateFuelDashboard(); // ✅ update fuel dynamically after route is ready
+    });
+}
+
+// ---------------------------
+// FUEL CONSUMPTION ESTIMATOR
+// ---------------------------
+async function estimateFuelForRoute(routeCoords, bins) {
+    if (!routeCoords || routeCoords.length < 2) return { distanceKm: 0, fuelLiters: 0, fuelCost: 0, binsCollected: 0 };
+
+    let totalMeters = 0;
+    for(let i = 0; i < routeCoords.length - 1; i++){
+        const start = routeCoords[i];
+        const end = routeCoords[i+1];
+        totalMeters += map.distance([start.lat,start.lng], [end.lat,end.lng]);
+    }
+    const distanceKm = totalMeters / 1000;
+
+    const binsCollected = bins.filter(b => b.fillLevel >= 88).length;
+    const loadMultiplier = 1 + LOAD_INCREASE_PERCENT * binsCollected;
+
+    const fuelLiters = distanceKm * BASE_FUEL_RATE_L_PER_KM * COLLECTION_MULTIPLIER * loadMultiplier;
+    const fuelCost = fuelLiters * FUEL_PRICE_PER_L;
+
+    return { distanceKm: distanceKm.toFixed(2), fuelLiters: fuelLiters.toFixed(2), fuelCost: fuelCost.toFixed(0), binsCollected };
+}
+
+// ---------------------------
+// UPDATE FUEL DASHBOARD
+// ---------------------------
+async function updateFuelDashboard() {
+    if (!routeCoordinates || routeCoordinates.length < 2) return;
+
+    const bins = await fetchBins();
+    const fuelData = await estimateFuelForRoute(routeCoordinates, bins);
+
+    let fuelDisplay = document.getElementById("fuelDashboard");
+    if (!fuelDisplay) {
+        fuelDisplay = document.createElement("div");
+        fuelDisplay.id = "fuelDashboard";
+        fuelDisplay.style.margin = "15px 0";
+        fuelDisplay.style.fontWeight = "600";
+        document.querySelector(".control-room").appendChild(fuelDisplay);
+    }
+
+    fuelDisplay.classList.remove('update-flash'); // reset animation
+void fuelDisplay.offsetWidth; // trigger reflow
+fuelDisplay.classList.add('update-flash'); // play flash
+
+    fuelDisplay.innerHTML = `
+    <div>Total Distance: <strong>${fuelData.distanceKm} km</strong></div>
+    <div>Estimated Fuel Used: <strong>${fuelData.fuelLiters} L</strong></div>
+    <div>Estimated Fuel Cost: <strong>₹${fuelData.fuelCost}</strong></div>
+    <div>Bins on Route: <strong>${fuelData.binsCollected}</strong></div>
+`;
+}
+
+// ---------------------------
+// START TRUCK SIMULATION
+// ---------------------------
+async function startTruckSimulation() {
+    if (!routeCoordinates || routeCoordinates.length === 0) {
+        alert("Route not ready. Wait for bins to load.");
+        return;
+    }
+
+    if (truckMarker) map.removeLayer(truckMarker);
+    truckMarker = L.marker([DEPOT.lat, DEPOT.lon], { icon: truckIcon }).addTo(map).bindPopup("Collection Truck");
+
+    const bins = await fetchBins();
+    await updateFuelDashboard(); // ✅ display dashboard dynamically
+
+    moveTruck();
+}
+
+
+// ---------------------------
+// FETCH LATEST BINS
+// ---------------------------
+async function fetchBins(){
+    try {
+        const res = await fetch('/api/bins');
+        return await res.json();
+    } catch(err) {
+        console.error("Failed to fetch bins:", err);
+        return [];
+    }
+}
+
+function runTruck() {
+    const truckId = "Truck1"; // or dynamic from UI
+    fetch(`/api/truck/start/${truckId}`, { method: 'POST' })
+        .then(response => {
+            if (response.ok) {
+                alert("✅ Truck ran successfully! Logs generated.");
+            } else {
+                alert("❌ Error running truck");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("❌ Error connecting to backend");
+        });
+}
+
+// ---------------------------
+// TRUCK MOVEMENT + BIN COLLECTION
+// ---------------------------
+function moveTruck() {
+    if (!routeCoordinates || routeCoordinates.length === 0) return;
+
+    const steps = [];
+    for (let i = 0; i < routeCoordinates.length - 1; i++) {
+        const start = routeCoordinates[i];
+        const end = routeCoordinates[i+1];
+        const segments = 50;
+        const dx = end.lng - start.lng;
+        const dy = end.lat - start.lat;
+
+        for (let j = 0; j <= segments; j++) {
+            steps.push({ lat: start.lat + (dy * j) / segments, lng: start.lng + (dx * j) / segments });
+        }
+    }
+
+    let index = 0;
+    async function animate() {
+        if (index >= steps.length) return;
+
+        const coord = steps[index];
+        truckMarker.slideTo([coord.lat, coord.lng], {
+    duration: 600,    // ms per step
+    keepAtCenter: true
+});
+
+        if (index < steps.length - 1) {
+            const next = steps[index + 1];
+            const icon = truckMarker.getElement();
+            if (icon) icon.style.transform = next.lng > coord.lng ? "scaleX(-1)" : "scaleX(1)";
+        }
+
+        await checkNearbyBins(coord);
+
+        index++;
+        setTimeout(animate, 60);
+    }
+
+    animate();
+}
+
+// ---------------------------
+// BIN COLLECTION DETECTOR
+// ---------------------------
+async function checkNearbyBins(truckCoord){
+    let collected = false;
+    for(const id of Object.keys(markerMap)){
+        const marker = markerMap[id];
+        const distance = map.distance([truckCoord.lat, truckCoord.lng], marker.getLatLng());
+        if(distance < 15){
+            await fetch(`/api/bins/collect/${id}`, { method:"PUT" });
+            collected = true;
+        }
+    }
+    if(collected) {
+    updateFuelDashboard();
+
+    // Remove route if no critical bins remain
+    const bins = await fetchBins();
+    const remainingCritical = bins.some(b => b.fillLevel>=88);
+    if(!remainingCritical && routingControl){ 
+        map.removeControl(routingControl); 
+        routingControl = null; 
+        routeCoordinates = []; 
+        updateFuelDashboard(); 
+    }
+}
+}
+
+// ---------------------------
+// ZOOM / HIGHLIGHT
+// ---------------------------
+function zoomToBin(id){ 
+    const marker=markerMap[id]; 
+    if(marker){ map.setView(marker.getLatLng(),16); marker.openPopup(); } 
+}
+function highlightRow(id){ 
+    document.querySelectorAll('.highlighted-row').forEach(el=>el.classList.remove('highlighted-row')); 
+    const row=document.getElementById(`bin-row-${id}`); 
+    if(row) row.classList.add('highlighted-row'); 
+}
+
+// ---------------------------
+// ANALYTICS
+// ---------------------------
+let binChart, trendChart;
+function loadAnalytics() {
+    fetch('/api/analytics/bins')
+        .then(res => res.json())
+        .then(data => {
+
+            if (binChart) binChart.destroy();
+            if (trendChart) trendChart.destroy();
+
+            binChart = new Chart(document.getElementById("binChart"), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Full', 'Partial', 'Empty'],
+                    datasets: [{ data: [data.full ?? 0, data.partial ?? 0, data.empty ?? 0], backgroundColor: ['#ef4444', '#facc15', '#22c55e'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            let labels = Array.isArray(data.trendLabels) ? data.trendLabels : [];
+            let values = Array.isArray(data.trendValues) ? data.trendValues.map(v => Number(v) || 0) : [];
+            if (!labels.length || !values.length) { labels = ["No Data"]; values = [0]; }
+
+            const ctx = document.getElementById("trendChart").getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 250);
+            gradient.addColorStop(0, 'rgba(168,85,247,0.4)');
+            gradient.addColorStop(1, 'rgba(168,85,247,0.05)');
+
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Average Fill Level',
+                        data: values,
+                        borderColor: '#a855f7',
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#a855f7',
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: '#f8fafc' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        y: { beginAtZero: true, max: 100, ticks: { color: '#f8fafc' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#fff' } },
+                        tooltip: { backgroundColor: 'rgba(0,0,0,0.7)', titleColor: '#fff', bodyColor: '#fff', cornerRadius: 6, padding: 10 }
+                    }
+                }
+            });
+
+        }).catch(err => console.error("Analytics load failed:", err));
+}
+
+// ---------------------------
+// ALERTS
+// ---------------------------
+function handleAlerts(messages){
+    const panel=document.getElementById("alertPanel");
+    messages.forEach(msg=>{
+        const alert=document.createElement("div"); alert.className="alert-card";
+        alert.innerHTML=`
+            <span>${msg.text}</span>
+            <div class="alert-actions">
+                ${msg.type==="FULL"?`<button class="collect-btn" onclick="collectBin(${msg.id})">Collect</button>`:""}
+                ${msg.type==="BATTERY"?`<button class="replace-btn" onclick="replaceBattery(${msg.id})">Replace</button>`:""}
+                <button class="view-btn" onclick="zoomToBin(${msg.id})">View</button>
+                <button class="close-btn" onclick="this.parentElement.parentElement.remove()">X</button>
+            </div>`;
+        panel.appendChild(alert);
+    });
+}
+
+// ---------------------------
+// COLLECT / REPLACE BIN
+// ---------------------------
+function collectBin(id){ fetch(`/api/bins/collect/${id}`,{method:"PUT"}).then(()=>{ loadBins(); updateFuelDashboard(); }).catch(err=>console.error(err)); }
+function replaceBattery(id){ fetch(`/api/bins/replace-battery/${id}`,{method:"PUT"}).then(()=>loadBins()).catch(err=>console.error(err)); }
+
+// ---------------------------
+// ADD BIN MODAL
+// ---------------------------
+function openAddBinModal(){ document.getElementById("addBinModal").style.display="flex"; }
+function closeAddBinModal(){ document.getElementById("addBinModal").style.display="none"; }
+function submitNewBin(){
+    const id=document.getElementById("binId").value;
+    const location=document.getElementById("binLocation").value;
+    const wasteType=document.getElementById("binWasteType").value;
+    if(!id||!location||!wasteType){ alert("Please fill all fields"); return; }
+    fetch('/api/bins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,location:location,category:wasteType})})
+    .then(res=>{ if(!res.ok) throw new Error("Failed to create bin"); return res.json(); })
+    .then(data=>{
+        closeAddBinModal();
+        document.getElementById("binId").value="";
+        document.getElementById("binLocation").value="";
+        document.getElementById("binWasteType").value="";
+        loadBins(); loadAnalytics();
+        if(data.latitude&&data.longitude) map.setView([data.latitude,data.longitude],16);
+    })
+    .catch(err=>alert(err.message));
+}
+
+// ---------------------------
+// ROUTE GLOW
+// ---------------------------
+function animateRouteGlow(){
+    setInterval(()=>{ dashOffset--; document.querySelectorAll('.leaflet-routing-container path').forEach(path=>{ path.style.strokeDashoffset=dashOffset; }); },100);
+}
+
+// ---------------------------
+// INIT
+// ---------------------------
+document.addEventListener("DOMContentLoaded", initMap);
+
+
+
+// ================= DOWNLOAD FUNCTIONS =================
+document.getElementById("downloadCsvBtn").addEventListener("click", function() {
+    fetch('/api/logs/today')
+        .then(resp => {
+            if (!resp.ok) throw new Error("CSV file not found");
+            return resp.blob();
+        })
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `collection_logs_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            document.getElementById("logStatus").innerText = "✅ CSV Downloaded";
+        })
+        .catch(err => {
+            console.error(err);
+            document.getElementById("logStatus").innerText = "❌ CSV Not Found. Run truck route first!";
+        });
+});
+
+document.getElementById("downloadPdfBtn").addEventListener("click", function() {
+    fetch('/api/logs/today/pdf')
+        .then(resp => {
+            if (!resp.ok) throw new Error("PDF file not found");
+            return resp.blob();
+        })
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `collection_logs_${new Date().toISOString().slice(0,10)}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            document.getElementById("logStatus").innerText = "✅ PDF Downloaded";
+        })
+        .catch(err => {
+            console.error(err);
+            document.getElementById("logStatus").innerText = "❌ PDF Not Found. Run truck route first!";
+        });
+});
+
+</script>
+
+</th:block>
+</html>
